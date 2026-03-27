@@ -1,0 +1,26 @@
+- name: Configure EC2 Web Servers
+  hosts: webserver
+  become: yes
+  tasks:
+    - name: Enable EPEL repository
+      command: amazon-linux-extras enable nginx1
+      changed_when: true
+
+    - name: Install NGINX
+      yum:
+        name: nginx
+        state: present
+
+    - name: Ensure NGINX is running and enabled on boot
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Deploy index.html using template
+      template:
+        src: ./index.html.j2
+        dest: /usr/share/nginx/html/index.html
+        owner: root
+        group: root
+        mode: '0644'
